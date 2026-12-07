@@ -1,0 +1,14 @@
+# Relógio do Pituchal: de 10 em 10 minutos pede ao servidor para mandar os avisos que chegaram na hora.
+# Não guarda dados: a chave fica nos segredos do repositório (TICK_SECRET).
+name: relogio
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Avisos na hora
+        run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.TICK_SECRET }}" https://pituchal.vercel.app/api/push-tick

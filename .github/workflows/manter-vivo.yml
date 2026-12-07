@@ -1,0 +1,19 @@
+# O GitHub desliga agendamentos de repositórios públicos parados há 60 dias. Uma vez por mês, um commit pequeno evita isso.
+name: manter-vivo
+on:
+  schedule:
+    - cron: '17 6 1 * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          date -u +%Y-%m-%dT%H:%M:%SZ > ultimo-sinal.txt
+          git config user.name "pituchal-relogio"
+          git config user.email "actions@users.noreply.github.com"
+          git add ultimo-sinal.txt
+          git commit -m "sinal mensal" && git push
