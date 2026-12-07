@@ -11,4 +11,5 @@ jobs:
     timeout-minutes: 2
     steps:
       - name: Avisos na hora
-        run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.TICK_SECRET }}" https://pituchal.vercel.app/api/push-tick
+        run: |
+          curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.TICK_SECRET }}" https://pituchal.vercel.app/api/push-tick
