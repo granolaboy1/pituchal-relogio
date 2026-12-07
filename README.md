@@ -1,3 +1,3 @@
-# Relógio do Pituchal
+# Relógio reserva do Pituchal
 
-Chama o servidor do Pituchal de 10 em 10 minutos para enviar os avisos com hora marcada (remédios, refeições, lembretes). Não guarda nenhum dado.
+O relógio principal dos avisos é o cron-job.org (todo minuto). Este repositório chama o servidor a cada 15 minutos como reserva. Não guarda nenhum dado.

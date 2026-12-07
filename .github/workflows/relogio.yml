@@ -1,42 +1,19 @@
-# Relógio do Pituchal: manda os avisos de remédio, refeição e lembretes no minuto certo.
-# A cada 15 minutos pergunta ao servidor quais minutos têm aviso (o "plano") e, durante esses 15 minutos,
-# confere o relógio de minuto em minuto, chamando o envio só nos minutos que têm aviso.
-# (Ler o plano só a cada 15 min mantém o Vercel Blob dentro do limite grátis.)
+# Relógio RESERVA do Pituchal. O relógio principal é o cron-job.org (todo minuto).
+# Este roda a cada 15 minutos só para garantir: se o principal falhar, o aviso ainda sai (o servidor
+# manda o que venceu nos últimos 40 minutos e nunca repete o que já foi enviado).
 # Não guarda dados: a chave fica nos segredos do repositório (TICK_SECRET).
 name: relogio
 on:
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
-concurrency:
-  group: relogio
-  cancel-in-progress: false
 jobs:
   tick:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      TICK_SECRET: ${{ secrets.TICK_SECRET }}
-      URL: https://pituchal.vercel.app/api/push-tick
-      TZ: America/Sao_Paulo
+    timeout-minutes: 2
     steps:
-      - name: Avisos de minuto em minuto
+      - name: Avisos atrasados
+        env:
+          TICK_SECRET: ${{ secrets.TICK_SECRET }}
         run: |
-          plan() { curl -fsS --max-time 30 -H "Authorization: Bearer $TICK_SECRET" "$URL?plan=1" | jq -r '.times[]' || true; }
-          tick() { curl -fsS --max-time 60 -H "Authorization: Bearer $TICK_SECRET" "$URL" || true; echo; }
-          end=$(( $(date +%s) + 15*60 ))
-          times=$(plan)
-          echo "plano: $(echo $times)"
-          last=""
-          while [ "$(date +%s)" -lt "$end" ]; do
-            now=$(date +%Y-%m-%dT%H:%M)
-            if [ "$now" != "$last" ]; then
-              last="$now"
-              due=$(printf '%s\n' $times | awk -v n="$now" '$0 != "" && $0 <= n' | head -1)
-              if [ -n "$due" ]; then
-                echo "$now enviando"; tick
-                times=$(printf '%s\n' $times | awk -v n="$now" '$0 > n')
-              fi
-            fi
-            sleep $(( 61 - 10#$(date +%S) ))
-          done
+          curl -fsS --max-time 60 -H "Authorization: Bearer $TICK_SECRET" https://pituchal.vercel.app/api/push-tick
